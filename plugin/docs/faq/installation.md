@@ -5,7 +5,7 @@
 ### Option 1: Install with pipx (recommended)
 
 **Prerequisites:**
-- Python 3.12, 3.13, or 3.14
+- Python 3.12, 3.13, 3.14, or 3.15
 
 **Install pipx:**
 
@@ -37,7 +37,44 @@ More details: [Installation with pipx](https://docs.stoobly.com/getting-started/
 
 ---
 
-### Option 2: Install with Docker
+### Option 2: Install with uv
+
+**Prerequisites:**
+- None. uv downloads Python 3.12, 3.13, 3.14, or 3.15 if one isn't available.
+
+**Install uv:**
+
+macOS:
+```bash
+brew install uv
+uv tool update-shell
+source ~/.bashrc
+```
+
+Linux:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool update-shell
+source ~/.bashrc
+```
+
+**Install stoobly-agent:**
+```bash
+uv tool install stoobly-agent --python ">=3.12,<3.16"
+```
+
+**Verify:**
+```bash
+stoobly-agent --help
+```
+
+Install with either pipx or uv, not both, since both put `stoobly-agent` in `~/.local/bin`.
+
+More details: [Installation with uv](https://docs.stoobly.com/getting-started/install-and-run/installation-with-uv)
+
+---
+
+### Option 3: Install with Docker
 
 **Prerequisites:**
 - Docker installed ([official instructions](https://docs.docker.com/engine/install))
@@ -66,6 +103,11 @@ More details: [Installation with Docker](https://docs.stoobly.com/getting-starte
 pipx upgrade stoobly-agent
 ```
 
+### With uv:
+```bash
+uv tool upgrade stoobly-agent
+```
+
 ### With Docker:
 ```bash
 docker pull stoobly/agent
@@ -75,7 +117,7 @@ docker pull stoobly/agent
 
 ## What Python versions are supported?
 
-Python 3.12, 3.13, and 3.14 are officially supported.
+Python 3.12, 3.13, 3.14, and 3.15 are officially supported.
 
 If you need to install a specific Python version, use [pyenv](https://github.com/pyenv/pyenv):
 
@@ -91,7 +133,7 @@ eval "$(pyenv init -)"
 
 ## How do I verify stoobly-agent is installed?
 
-### With pipx:
+### With pipx or uv:
 ```bash
 stoobly-agent --help
 ```

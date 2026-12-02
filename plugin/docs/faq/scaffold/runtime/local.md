@@ -23,13 +23,13 @@ stoobly-agent scaffold workflow up test
 
 #### Q: What are the requirements for local runtime?
 
-**A:** You need Python 3.12, 3.13, or 3.14 installed, and stoobly-agent installed via pipx.
+**A:** You need Python 3.12, 3.13, 3.14, or 3.15 installed, and stoobly-agent installed via pipx.
 
 **Example:**
 
 ```bash
 # Verify Python version
-python3 --version  # Should be 3.12, 3.13, or 3.14
+python3 --version  # Should be 3.12, 3.13, 3.14, or 3.15
 
 # Install stoobly-agent
 pipx install stoobly-agent
@@ -625,12 +625,12 @@ stoobly-agent --version
 
 #### Q: How do I verify Python version compatibility?
 
-**A:** Run `python3 --version` to check if you have Python 3.12, 3.13, or 3.14.
+**A:** Run `python3 --version` to check if you have Python 3.12, 3.13, 3.14, or 3.15.
 
 **Example:**
 
 ```bash
-python3 --version  # Should be 3.12, 3.13, or 3.14
+python3 --version  # Should be 3.12, 3.13, 3.14, or 3.15
 ```
 
 #### Q: What do I do if pipx is not installed?

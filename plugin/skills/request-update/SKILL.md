@@ -1,11 +1,15 @@
 ---
-name: update-request
+name: request-update
 description: Updates a recorded request and/or its response via the Stoobly CLI, then persists the change with a request snapshot. Use when a mock response is wrong or outdated, a recorded request body/URL/method/headers need changing, or the user asks to update a request or response without editing snapshot files by hand.
 ---
 
-# Update Request
+# Request Update
 
 You are helping the user update a recorded request and/or its response.
+
+## Inputs
+
+- `context-dir-path` (optional) — scaffold context path from the `stoobly` router or the user. When set, use it; do not re-run `stoobly-agent scaffold describe` just to rediscover it. When missing, resolve with `stoobly-agent scaffold describe` per the `stoobly` skill Step 1.
 
 ## Instructions
 
@@ -13,18 +17,10 @@ Follow these steps when a stored request or response needs to change. Do not edi
 
 ### 1. Resolve the context directory
 
-Run all `request` and `scenario` commands from the context directory (the directory that contains `.stoobly`).
-
-If you do not already know the path, run:
+Run all `request` and `scenario` commands from the context directory (the directory that contains `.stoobly`). Use `context-dir-path` from Inputs (or the resolve fallback there):
 
 ```bash
-stoobly-agent scaffold describe
-```
-
-Use `context_dir_path` from the JSON output:
-
-```bash
-cd <context_dir_path>
+cd <context-dir-path>
 ```
 
 ### 2. Identify the request key
@@ -93,12 +89,3 @@ stoobly-agent request snapshot create <REQUEST-KEY> --decode
 ```
 
 Commit the updated snapshot file(s) under `.stoobly/snapshots/` so the change is available locally and in CI.
-
-## Reference documentation
-
-| Topic | Doc |
-| ----- | --- |
-| Request commands | [Request](../../docs/faq/request.md) |
-| Snapshots | [Snapshot](../../docs/faq/snapshot.md) |
-| Updating requests | [How to Update Requests](../../docs/guides/how-to-update-requests/README.md) |
-| Troubleshoot E2E test | [Troubleshoot E2E Test](troubleshoot-e2e-test.md) |

@@ -9,18 +9,21 @@ description: Bootstraps a new Stoobly scaffold app and services. Use when the us
 
 You are helping the user bootstrap a Stoobly scaffold application.
 
+## Inputs
+
+- `app-dir-path` (optional) — scaffold app root from the `stoobly` router or the user. When set, use it; do not re-run `stoobly-agent scaffold describe` just to rediscover it.
+- `context-dir-path` (optional) — the active context from the router, when a scaffold already exists. It is the context a new service is attached to. Leave unset for a brand-new scaffold.
+
 ## Step 1: Detect existing state
 
-Check if `.stoobly/services/.config.yml` exists in the current directory.
+Use `app-dir-path` and `context-dir-path` from Inputs when provided. Otherwise resolve with `stoobly-agent scaffold describe` per the `stoobly` skill Step 1 (do not restate those validity rules here); also keep `context_dir_path` from that output. Do not read `.config.yml` directly.
 
-- If it exists, read it and report the user's current config (app name, runtime, proxy mode). Then ask: "You already have a scaffold app. Do you want to add more services, or start fresh?"
-  - If they want to add more services, tell them to add a `service create` block to their existing `.stoobly/scaffold.yml` (same schema as Step 4 below) and re-run `stoobly-agent scaffold apply` — see https://docs.stoobly.com/faq/scaffold for the full command reference. Stop here.
-  - If they want to start fresh, continue to Step 2.
-- If it does not exist, proceed to Step 2.
+- If a scaffold is available, report the current config (app name, runtime, proxy mode). Then ask: "You already have a scaffold app. Do you want to add more services, or start fresh?" If they want to add services, hand off to `scaffold-update` (Service → Add), passing `app-dir-path` and `context-dir-path`. If they want to start fresh, continue here.
+- If not (inputs absent and describe invalid), proceed to Step 2.
 
-## Step 2: Read the docs
+## Step 2: Look up current command syntax
 
-Read `../../docs/faq/scaffold/README.md` and `../../docs/faq/scaffold/apply.md` to get current command syntax and the `scaffold.yml` schema.
+Run `stoobly-agent opencli show scaffold` and use its `create`, `apply`, `app create`, and `service create` contracts for current command syntax.
 
 ## Step 3: Ask the user these questions (ask all at once, in a single message)
 
@@ -34,24 +37,20 @@ Read `../../docs/faq/scaffold/README.md` and `../../docs/faq/scaffold/apply.md` 
    - The port (e.g., `3000`, `443`)
    - The scheme (`http` or `https`)
 
-## Step 4: Write scaffold.yml and apply
+## Step 4: Run scaffold commands with `--apply`
 
-`scaffold apply` requires `stoobly-agent` v2.5.0+. Run `stoobly-agent --version` and confirm it meets that minimum. If it's older, tell the user to upgrade first (`pipx upgrade stoobly-agent` or `docker pull stoobly/agent`) and stop here.
+Do **not** hand-edit `.stoobly/scaffold.yml`. Drive bootstrap with CLI commands from Step 2, always passing `--apply` so each command takes effect immediately. Get exact flags from `stoobly-agent opencli show scaffold` (do not guess). For later service / workflow / setting / intercept changes on an existing scaffold, hand off to `scaffold-update` (**Command-driven**).
 
-Ask the user where to put the config (default: `.stoobly/scaffold.yml` in the project root).
+Run the commands below from `<app_dir_path>` (the current directory for a brand-new scaffold). When the app already exists, pass `--app-dir-path <app_dir_path>`, and on `service create` also pass `--context-dir-path <context_dir_path>` so the service is attached to that context, but only when `context_dir_path` differs from `app_dir_path` (otherwise it narrows the app's default services). Because every command uses `--apply`, nothing is written to `scaffold.yml` here.
 
-Build a `version: 1` config with a `commands` list from the Step 3 answers, translating flags to snake_case per the docs:
-- One `app` / `create` step with `app_name`, `runtime`, `proxy_mode`, and `plugin` (from the E2E framework answer, e.g. `[playwright]`, `[cypress]`, both, or omitted)
-- One `service` / `create` step per service, with `service_name`, `hostname`, `port`, and `scheme`
+1. If `<app_dir_path>/.stoobly/scaffold.yml` already exists and the user chose to start fresh, delete it first (after confirmation).
+2. Show the planned commands (from the user's Step 3 answers) and ask: "Ready to run these? (yes / let me review first)"
+3. Once confirmed, run in order:
+   - `stoobly-agent scaffold app create … --apply` with `app_name`, `runtime`, `proxy_mode`, and any `plugin` values (Playwright / Cypress) from Step 3.
+   - For each service: `stoobly-agent scaffold service create <SERVICE> … --apply` with hostname, port, and scheme (plus upstream only when it differs).
+4. After each command, report success or failure. If any command fails, stop and show the full error output before asking how to proceed.
 
-Follow the schema from `apply.md` exactly. Then show the resulting YAML to the user and ask: "Ready to apply this? (yes / let me review first)"
-
-Once confirmed:
-1. Write the config file to disk
-2. Validate: `stoobly-agent scaffold apply <path> --dry-run`
-3. If validation passes, apply for real: `stoobly-agent scaffold apply <path>`
-
-After execution, report whether it succeeded or failed. If it fails, stop and show the full error output before asking how to proceed. Steps that already ran are not rolled back on failure.
+Tell the user they can capture or re-run this setup later with `stoobly-agent scaffold apply` once `.stoobly/scaffold.yml` exists in the app (or by re-running the same create commands).
 
 ## Step 5: Surface next steps
 
@@ -64,12 +63,9 @@ After all commands succeed, tell the user:
 End with:
 
 > **Next steps:**
-> - Your scaffold config is saved at `<path>` — commit it to version control so teammates can reproduce this setup with `stoobly-agent scaffold apply <path>`.
 > - Now that your Stoobly scaffold is created, you can now run workflows! See [How to Run a Workflow](https://docs.stoobly.com/guides/how-to-integrate-e2e-testing/how-to-run-a-workflow)
 > - Or to further customize a workflow, see [Customizing a Workflow](https://docs.stoobly.com/guides/how-to-integrate-e2e-testing/how-to-scaffold-an-app/customizing-a-workflow)
 >
 > Docs: https://docs.stoobly.com/faq/scaffold
 > 
 > Runtime comparison: https://docs.stoobly.com/faq/scaffold/runtime
->
-> Scaffold Apply reference: https://docs.stoobly.com/faq/scaffold/apply

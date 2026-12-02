@@ -219,17 +219,19 @@ curl http://my-service/health
 ```python
 # .stoobly/services/my-service/mock/lifecycle_hooks.py
 
-def before_request(context):
-    # Modify request before sending
-    context.request.headers['X-Custom-Header'] = 'test-value'
-    return context
+from stoobly_agent.app.proxy.context import InterceptContext
 
-def after_response(context):
+def handle_before_request(context: InterceptContext):
+    # Modify request before sending
+    context.flow.request.headers['X-Custom-Header'] = 'test-value'
+
+def handle_before_response(context: InterceptContext):
     # Modify response before returning
-    if context.response.status_code == 404:
-        context.response.status_code = 200
-    return context
+    if context.flow.response.status_code == 404:
+        context.flow.response.status_code = 200
 ```
+
+Function names must match the supported hook events exactly, otherwise the agent never calls them. See [Lifecycle Hooks](../../../core-concepts/agent/lifecycle-hooks.md) for the full list.
 
 #### Q: What is the public/ directory used for?
 

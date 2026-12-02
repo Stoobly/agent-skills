@@ -791,7 +791,7 @@ make -f .stoobly/services/.Makefile stoobly/install
 
 #### Q: How do I verify Python version compatibility?
 
-**A:** Use `make python/validate` to check if you have a compatible Python version (3.12, 3.13, or 3.14).
+**A:** Use `make python/validate` to check if you have a compatible Python version (3.12, 3.13, 3.14, or 3.15).
 
 **Example:**
 
